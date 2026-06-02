@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cornell Energy Transition — Can We Reach Net Zero?</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#F8F5EF; --paper:#FFFFFF; --text:#1C1917; --muted:#6B6460;
+  --red:#B31B1B; --reddark:#8B1313; --redlight:#FFF0F0;
+  --green:#166534; --greenlight:#F0FDF4;
+  --amber:#92400E; --amberlight:#FFFBEB;
+  --blue:#1E3A5F; --border:#DDD5C8;
+  --shadow:0 2px 12px rgba(0,0,0,.08);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Lora',Georgia,serif;line-height:1.65;font-size:15px}
+.screen{display:none}.screen.active{display:block}
+
+/* ── HEADER ───────────────────────────── */
+#hdr{background:var(--red);color:#fff;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:90}
+#hdr .brand{font-family:'Playfair Display',serif;font-size:.9rem;font-weight:700;letter-spacing:.5px}
+#hdr .prog-wrap{display:flex;align-items:center;gap:10px;font-size:.75rem;opacity:.85}
+#prog-bar{width:160px;height:4px;background:rgba(255,255,255,.3);border-radius:2px}
+#prog-fill{height:4px;background:#fff;border-radius:2px;width:0%;transition:width .6s ease}
+
+/* ── WRAPPER ──────────────────────────── */
+.wrap{max-width:800px;margin:0 auto;padding:40px 24px}
+
+/* ── TYPOGRAPHY ────────────────────────── */
+.kicker{font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:12px}
+h1{font-family:'Playfair Display',serif;font-size:clamp(2rem,5vw,3.2rem);font-weight:700;line-height:1.15;margin-bottom:20px}
+h1 em{font-style:italic;color:var(--red)}
+h2{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:700;line-height:1.2;margin-bottom:12px}
+h3{font-family:'Playfair Display',serif;font-size:1.1rem;font-weight:600;margin-bottom:10px}
+.lead{font-size:1.05rem;color:var(--muted);max-width:640px;margin-bottom:28px;line-height:1.75}
+p{margin-bottom:12px;color:var(--muted)}
+.divider{height:1px;background:var(--border);margin:28px 0}
+
+/* ── BUTTONS ────────────────────────────── */
+.btn{border:none;cursor:pointer;font-family:'Lora',serif;transition:all .2s}
+.btn-red{background:var(--red);color:#fff;padding:13px 30px;font-size:.95rem}
+.btn-red:hover{background:var(--reddark)}
+.btn-outline{background:transparent;color:var(--text);border:1.5px solid var(--border);padding:11px 26px;font-size:.9rem}
+.btn-outline:hover{border-color:var(--text)}
+.btn-green{background:var(--green);color:#fff;padding:13px 30px;font-size:.95rem}
+.btn-green:hover{background:#145228}
+.btn-ghost{background:transparent;color:var(--muted);padding:8px 0;font-size:.85rem;text-decoration:underline}
+
+/* ── STATS ROW ─────────────────────────── */
+.stats-row{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);margin-bottom:36px}
+.stat{background:var(--paper);padding:18px 16px;text-align:center}
+.stat-val{font-family:'Playfair Display',serif;font-size:1.7rem;font-weight:700;color:var(--red);display:block}
+.stat-lbl{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-top:4px}
+
+/* ── ROLE GRID ─────────────────────────── */
+.role-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;margin-bottom:28px}
+.role-card{background:var(--paper);border:2px solid var(--border);padding:22px;cursor:pointer;transition:all .2s;position:relative}
+.role-card:hover,.role-card.sel{border-color:var(--red);background:var(--redlight)}
+.role-card.sel::after{content:'✓';position:absolute;top:12px;right:14px;color:var(--red);font-weight:700;font-size:1.1rem}
+.role-name{font-family:'Playfair Display',serif;font-size:.95rem;font-weight:600;margin-bottom:6px}
+.role-desc{font-size:.82rem;color:var(--muted);line-height:1.5}
+
+/* ── SANKEY / FLOW CHART ─────────────────── */
+.flow-wrap{background:var(--paper);border:1px solid var(--border);padding:24px;margin-bottom:28px}
+.flow-wrap .flow-title{font-size:.72rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:14px}
+svg.sankey{width:100%;overflow:visible}
+
+/* ── ROUND LAYOUT ─────────────────────── */
+.round-meta{display:flex;align-items:baseline;gap:12px;margin-bottom:6px}
+.round-tag{font-size:.7rem;text-transform:uppercase;letter-spacing:2px;color:var(--red)}
+
+/* Budget bar */
+.budget-strip{background:var(--paper);border:1px solid var(--border);padding:14px 18px;margin-bottom:22px;display:flex;align-items:center;gap:16px}
+.bud-label{font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);white-space:nowrap}
+.bud-num{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;white-space:nowrap;min-width:80px}
+.bud-track{flex:1;height:7px;background:var(--border);border-radius:3px}
+.bud-fill{height:7px;background:var(--green);border-radius:3px;transition:width .4s ease}
+
+/* Decision cards */
+.dec-grid{display:grid;gap:14px;margin-bottom:24px}
+.dec-card{background:var(--paper);border:2px solid var(--border);padding:18px 20px;cursor:pointer;transition:all .22s;display:grid;grid-template-columns:1fr auto;gap:14px;align-items:start}
+.dec-card:hover:not(.locked){border-color:var(--green);box-shadow:var(--shadow)}
+.dec-card.chosen{border-color:var(--green);background:var(--greenlight)}
+.dec-card.locked{opacity:.45;cursor:not-allowed}
+.dec-lock{font-size:.68rem;background:var(--amber);color:#fff;padding:2px 8px;margin-bottom:8px;display:inline-block}
+.dec-sector{font-size:.68rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:6px}
+.dec-name{font-family:'Playfair Display',serif;font-size:1rem;font-weight:600;margin-bottom:6px}
+.dec-desc{font-size:.83rem;color:var(--muted);line-height:1.6;margin-bottom:10px}
+.dec-metrics{display:flex;gap:18px;font-size:.78rem}
+.dm{display:flex;align-items:center;gap:4px}
+.dm .v{font-weight:600}
+.dm.co2 .v{color:var(--green)}
+.dm.cost .v{color:var(--blue)}
+.dec-badge{background:var(--text);color:#fff;padding:6px 14px;font-size:.8rem;white-space:nowrap;align-self:start}
+.dec-card.chosen .dec-badge{background:var(--green)}
+
+/* Sticky tally */
+#tally{position:sticky;bottom:0;background:var(--text);color:#fff;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;z-index:80;display:none}
+.tally-info{font-size:.85rem}.tally-info strong{font-family:'Playfair Display',serif;font-size:1.05rem}
+
+/* ── ADVISOR TIP ───────────────────────── */
+.advisor{border-left:3px solid var(--red);padding:12px 16px;background:var(--paper);font-size:.85rem;margin:20px 0}
+.advisor strong{color:var(--red)}
+
+/* ── EMISSIONS PANEL ──────────────────── */
+.em-panel{background:var(--paper);border:1px solid var(--border);padding:22px;margin-bottom:22px}
+.em-lbl{font-size:.7rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:6px}
+.em-val{font-family:'Playfair Display',serif;font-size:2.4rem;font-weight:700;margin-bottom:4px}
+.em-track{height:10px;background:var(--border);border-radius:3px;margin:12px 0;overflow:hidden}
+.em-fill{height:10px;border-radius:3px;transition:width .8s ease}
+.em-row{display:flex;justify-content:space-between;font-size:.75rem;color:var(--muted)}
+
+/* ── WILDCARD MODAL ───────────────────── */
+#wc-overlay{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:200;padding:20px}
+#wc-overlay.open{display:flex}
+.wc-card{background:var(--bg);max-width:520px;width:100%;padding:38px;border-top:4px solid var(--amber)}
+.wc-kicker{font-size:.72rem;letter-spacing:2px;text-transform:uppercase;color:var(--amber);margin-bottom:10px}
+.wc-title{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:700;line-height:1.3;margin-bottom:14px}
+.wc-body{font-size:.88rem;color:var(--muted);line-height:1.7;margin-bottom:16px}
+.wc-impact{background:var(--paper);border-left:3px solid var(--amber);padding:12px 14px;margin-bottom:20px;font-size:.85rem}
+
+/* ── RESULTS ──────────────────────────── */
+.result-hero{background:var(--paper);border:1px solid var(--border);padding:32px;text-align:center;margin-bottom:24px}
+.result-score{font-family:'Playfair Display',serif;font-size:3.6rem;font-weight:700;margin:12px 0}
+.score-great{color:var(--green)}.score-good{color:var(--amber)}.score-ok{color:#B45309}.score-low{color:var(--red)}
+.compare-tbl{width:100%;border-collapse:collapse;margin-bottom:24px}
+.compare-tbl th,.compare-tbl td{padding:11px 14px;text-align:right;font-size:.83rem;border-bottom:1px solid var(--border)}
+.compare-tbl th{font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted)}
+.compare-tbl td:first-child,.compare-tbl th:first-child{text-align:left}
+.hl{color:var(--green);font-weight:600}
+
+/* ── CHART ────────────────────────────── */
+.chart-wrap{background:var(--paper);border:1px solid var(--border);padding:20px;margin-bottom:24px}
+svg.traj{width:100%;overflow:visible}
+
+/* ── MISC ─────────────────────────────── */
+.tag{display:inline-block;font-size:.7rem;padding:3px 10px;border-radius:0;letter-spacing:.5px;text-transform:uppercase;margin-bottom:10px}
+.tag-blue{background:#DBEAFE;color:var(--blue)}.tag-green{background:#DCFCE7;color:var(--green)}.tag-amber{background:var(--amberlight);color:var(--amber)}
+.round-results-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:24px}
+.mini-stat{background:var(--paper);border:1px solid var(--border);padding:16px}
+.mini-stat .msv{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700}
+.mini-stat .msl{font-size:.73rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-top:4px}
+.note{font-size:.78rem;color:var(--muted);font-style:italic;margin-top:8px}
+.flex-btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:24px}
+@media(max-width:560px){.role-grid,.round-results-grid{grid-template-columns:1fr}.stats-row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div id="hdr">
+  <div class="brand">Cornell · Energy Transition Game</div>
+  <div class="prog-wrap">
+    <span id="prog-label">Introduction</span>
+    <div id="prog-bar"><div id="prog-fill"></div></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ SCREEN: INTRO -->
+<div id="s-intro" class="screen active">
+<div class="wrap">
+  <div class="kicker">An Interactive Simulation · ~7 minutes</div>
+  <h1>Can Cornell reach <em>net zero</em> emissions?</h1>
+  <p class="lead">Cornell's campus produces <strong>119,000 metric tons of CO₂</strong> per year — 96% from the natural gas turbines of the Central Energy Plant. You have 15 years and a real budget. What do you do?</p>
+  <div class="stats-row">
+    <div class="stat"><span class="stat-val">119K</span><span class="stat-lbl">Tonnes CO₂/yr (FY2024)</span></div>
+    <div class="stat"><span class="stat-val">96%</span><span class="stat-lbl">From natural gas</span></div>
+    <div class="stat"><span class="stat-val">$90M</span><span class="stat-lbl">Your Round 1 budget</span></div>
+  </div>
+  <p style="font-size:.85rem">Three rounds of investment decisions — 2025–2030, 2030–2035, 2035–2040. Numbers are grounded in Cornell's actual energy data. The same trade-offs face Cornell's real decision-makers today.</p>
+  <div class="divider"></div>
+  <div class="flex-btns">
+    <button class="btn btn-red" onclick="go('s-role')">Choose your role →</button>
+    <button class="btn btn-outline" onclick="go('s-context')">How does Cornell's energy system work?</button>
+    <button class="btn btn-ghost" onclick="openLeaderboard()">Community scores →</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════ SCREEN: CONTEXT -->
+<div id="s-context" class="screen">
+<div class="wrap">
+  <div class="kicker">Energy Systems — 60-second overview</div>
+  <h2>How Cornell's campus is powered</h2>
+
+  <div class="flow-wrap" style="overflow-x:auto">
+    <div class="flow-title">FY 2024 · Annual average MW &nbsp;|&nbsp; MW<sub>e</sub> = electrical · MW<sub>t</sub> = thermal · Right: monthly demand Jan→Dec</div>
+    <svg id="sankey-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 295" style="min-width:700px;width:100%;overflow:visible"></svg>
+  </div>
+
+  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:20px 0">
+    <div style="background:var(--paper);border:1px solid var(--border);padding:14px">
+      <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--red);margin-bottom:6px">Central Energy Plant</div>
+      <div style="font-size:.85rem;color:var(--muted)">Gas turbines generate electricity + steam via cogeneration. Source of <strong>96% of CO₂</strong>. Decarbonising this one facility is the whole game.</div>
+    </div>
+    <div style="background:var(--paper);border:1px solid var(--border);padding:14px">
+      <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:#1D4ED8;margin-bottom:6px">Lake Source Cooling</div>
+      <div style="font-size:.85rem;color:var(--muted)">Cayuga Lake's 4°C deep water cools campus at COP = 21 — 96% of all cooling. Saves ~4,000 MT CO₂/yr vs. conventional chillers. Operational since 2000.</div>
+    </div>
+    <div style="background:var(--paper);border:1px solid var(--border);padding:14px">
+      <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:1px;color:var(--green);margin-bottom:6px">Earth Source Heat</div>
+      <div style="font-size:.85rem;color:var(--muted)">Deep geothermal (4–6 km, 100–150°C bedrock) could replace gas heating permanently. CUBO borehole research is underway. Phase 1 is the pivotal early bet in this game.</div>
+    </div>
+  </div>
+
+  <div class="flex-btns">
+    <button class="btn btn-red" onclick="go('s-role')">Choose your role →</button>
+    <button class="btn btn-ghost" onclick="go('s-intro')">← Back</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════ SCREEN: ROLE -->
+<div id="s-role" class="screen">
+<div class="wrap">
+  <div class="kicker">Your perspective</div>
+  <h2>Who are you?</h2>
+  <p style="color:var(--muted);margin-bottom:20px;font-size:.9rem">Same decisions, same numbers — different vantage point. Pick one and begin.</p>
+  <div class="role-grid" id="role-grid">
+    <div class="role-card" data-role="vp" onclick="selectRole(this)">
+      <div class="role-name">VP of Facilities</div>
+      <div class="role-desc">You control the capital budget and answer to the Board for delivering carbon neutrality.</div>
+    </div>
+    <div class="role-card" data-role="student" onclick="selectRole(this)">
+      <div class="role-name">Cornell Student</div>
+      <div class="role-desc">You'll spend four years here and inherit whatever Cornell does — or doesn't — accomplish.</div>
+    </div>
+    <div class="role-card" data-role="faculty" onclick="selectRole(this)">
+      <div class="role-name">Faculty or Staff</div>
+      <div class="role-desc">Your research and daily work depend on reliable, affordable energy. You know the constraints.</div>
+    </div>
+    <div class="role-card" data-role="community" onclick="selectRole(this)">
+      <div class="role-name">Ithaca Community</div>
+      <div class="role-desc">Cornell is the region's largest employer. Its energy choices shape air quality and the local economy.</div>
+    </div>
+  </div>
+  <div class="flex-btns">
+    <button class="btn btn-red" id="role-btn" onclick="startGame()" disabled style="opacity:.4">Start →</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════ SCREEN: ROUND -->
+<div id="s-round" class="screen">
+<div class="wrap">
+  <div class="round-meta">
+    <div class="round-tag" id="r-tag">Round 1 of 3</div>
+    <div style="font-size:.82rem;color:var(--muted)" id="r-years">2025 → 2030</div>
+  </div>
+  <h2 id="r-title">Invest in Cornell's energy future</h2>
+  <p id="r-intro" style="margin-bottom:20px;color:var(--muted);font-size:.9rem"></p>
+
+  <!-- Emissions panel -->
+  <div class="em-panel">
+    <div class="em-lbl">Current CO₂ Emissions</div>
+    <div class="em-val" id="r-co2-val">119,000 metric tons</div>
+    <div class="em-track"><div class="em-fill" id="r-co2-bar" style="width:39%;background:var(--red)"></div></div>
+    <div class="em-row"><span>Net zero target</span><span>1990 baseline: 303,000 MT</span></div>
+  </div>
+
+  <!-- Budget tracker -->
+  <div class="budget-strip">
+    <div class="bud-label">Budget</div>
+    <div class="bud-num" id="bud-remaining">$240M</div>
+    <div class="bud-track"><div class="bud-fill" id="bud-bar" style="width:100%"></div></div>
+    <div style="font-size:.78rem;color:var(--muted)">Remaining</div>
+  </div>
+
+  <div id="advisor-round" class="advisor" style="margin-bottom:20px"></div>
+
+  <h3 id="r-dec-head">Select investments for this period</h3>
+  <p style="font-size:.82rem;color:var(--muted);margin-bottom:16px">Choose what your budget allows. 🔒 Locked options require a prior-round investment.</p>
+  <div class="dec-grid" id="dec-grid"></div>
+
+  <div class="flex-btns" id="round-submit-wrap">
+    <button class="btn btn-green" onclick="submitRound()">Confirm decisions →</button>
+    <button class="btn btn-ghost" onclick="clearRoundSelections()">Clear all</button>
+  </div>
+</div>
+<!-- Sticky tally -->
+<div id="tally">
+  <div class="tally-info">Selected: <strong id="tally-count">0</strong> investments · Cost: <strong id="tally-cost">$0M</strong></div>
+  <div style="font-size:.78rem;color:#ccc" id="tally-remaining">$240M remaining</div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════ SCREEN: ROUND RESULTS -->
+<div id="s-rresults" class="screen">
+<div class="wrap">
+  <div class="kicker" id="rr-kicker">End of Round 1 · 2030</div>
+  <h2 id="rr-title">Your investments take effect</h2>
+  <p id="rr-narrative" style="font-size:.95rem;margin-bottom:20px;color:var(--muted)"></p>
+
+  <div class="stats-row" style="margin-bottom:20px">
+    <div class="stat"><span class="stat-val" id="rr-co2-new"></span><span class="stat-lbl">CO₂ now (metric tons)</span></div>
+    <div class="stat"><span class="stat-val" id="rr-reduction"></span><span class="stat-lbl">Reduction this round</span></div>
+    <div class="stat"><span class="stat-val" id="rr-pct-1990"></span><span class="stat-lbl">Below 1990 baseline</span></div>
+  </div>
+
+  <div id="rr-chosen-list" style="margin-bottom:16px"></div>
+  <div id="rr-advisor" class="advisor"></div>
+  <div class="flex-btns" id="rr-nav"></div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════ WILDCARD MODAL -->
+<div id="wc-overlay">
+  <div class="wc-card">
+    <div class="wc-kicker" id="wc-kicker">Unexpected Event</div>
+    <div class="wc-title" id="wc-title"></div>
+    <div class="wc-body" id="wc-body"></div>
+    <div class="wc-impact" id="wc-impact"></div>
+    <button class="btn btn-red" onclick="closeWildcard()">Understood — continue →</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════ SCREEN: FINAL RESULTS -->
+<div id="s-results" class="screen">
+<div class="wrap">
+  <div class="kicker">Final Results · 2040</div>
+  <h2>Your Cornell — 2040</h2>
+
+  <div class="result-hero">
+    <div style="font-size:.82rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px">Final CO₂ Emissions</div>
+    <div class="result-score" id="final-score"></div>
+    <div style="font-size:.9rem;color:var(--muted)" id="final-subtitle"></div>
+    <div style="font-size:.95rem;max-width:520px;margin:14px auto 0;line-height:1.65;color:var(--text)" id="final-verdict"></div>
+  </div>
+
+  <div class="chart-wrap">
+    <div style="font-size:.75rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);margin-bottom:14px">CO₂ trajectory — Cornell Ithaca campus (metric tons)</div>
+    <svg class="traj" id="traj-svg" viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg"></svg>
+  </div>
+
+  <div id="final-advisor" class="advisor"></div>
+
+  <div class="divider"></div>
+  <div id="save-section" style="background:var(--paper);border:1px solid var(--border);padding:18px;margin-bottom:20px">
+    <div style="font-size:.85rem;font-weight:600;margin-bottom:10px">Add your score to the community leaderboard</div>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center">
+      <input id="player-name" type="text" placeholder="Name or NetID" maxlength="40"
+        style="flex:1;min-width:160px;padding:10px 12px;border:1.5px solid var(--border);font-family:'Lora',serif;font-size:.9rem;background:var(--bg)"/>
+      <button class="btn btn-green" onclick="saveScore()">Save score</button>
+    </div>
+    <div id="save-msg" style="font-size:.82rem;margin-top:8px;color:var(--green);display:none"></div>
+  </div>
+  <div class="flex-btns">
+    <button class="btn btn-red" onclick="restartGame()">Play again →</button>
+    <button class="btn btn-outline" onclick="openLeaderboard()">Community scores</button>
+    <button class="btn btn-ghost" onclick="go('s-context')">Review energy systems</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════ SCREEN: LEADERBOARD -->
+<div id="s-board" class="screen">
+<div class="wrap">
+  <div class="kicker">Community Scores</div>
+  <h2>Cornell Energy Game — Leaderboard</h2>
+  <p style="margin-bottom:24px">How have others navigated Cornell's energy transition? Each entry shows the final CO₂ outcome and the capital strategy behind it. All scores are shared across all players.</p>
+  <div id="board-loading" style="padding:24px;text-align:center;color:var(--muted);font-style:italic">Loading scores…</div>
+  <div id="board-table-wrap" style="display:none">
+    <table class="compare-tbl" id="board-table">
+      <thead><tr><th>#</th><th>Name</th><th>Role</th><th>Final CO₂ (MT)</th><th>% Below 1990</th><th>Capital Invested</th><th>Date</th></tr></thead>
+      <tbody id="board-tbody"></tbody>
+    </table>
+  </div>
+  <div id="board-empty" style="display:none;padding:24px;text-align:center;color:var(--muted);font-style:italic">No scores yet — be the first to play!</div>
+  <div class="flex-btns" style="margin-top:28px">
+    <button class="btn btn-red" onclick="go('s-intro')">← Back to game</button>
+  </div>
+</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════
+// GAME DATA
+// ═══════════════════════════════════════════════════════════
+
+const ROLES = {
+  vp:        { name:'VP of Facilities',         pronoun:'your capital budget', opener:'As the VP of Facilities, you are accountable for Cornell\'s infrastructure and its carbon commitments. The Board is watching.' },
+  student:   { name:'Cornell Student',           pronoun:'Cornell\'s future',    opener:'As a student, you understand this is personal: the decisions made today determine the campus you inherit and the climate your generation faces.' },
+  faculty:   { name:'Faculty / Staff',           pronoun:'your campus',          opener:'As a faculty member, you know Cornell\'s complexity intimately. Clean energy is both a research opportunity and an operational imperative.' },
+  community: { name:'Ithaca Community Member',   pronoun:'our region',           opener:'Cornell employs 1 in 6 Tompkins County workers. Its energy choices affect local air quality, utility costs, and the regional economy.' }
+};
+
+// ─────────────────────────────────────────────────────────
+// BUDGET MODEL  (validated against Cornell ECI data + facilities input)
+// Direct ECI operational: $4–7M/yr. Including major capital + grants: $18–28M/yr.
+// Base budgets per 5-year round: $90M / $115M / $140M (~$18–28M/yr).
+// Operating savings reinvested into next round. Options deliberately exceed
+// budget to force real trade-offs:
+//   R1: $146M options vs $90M  (1.6×) — ESH bet OR efficiency portfolio
+//   R2: $269M options vs ~$115–142M (2×+) — can't fund everything
+//   R3: $400M options vs ~$155–204M (2×+) — choose 1–2 big items
+// ─────────────────────────────────────────────────────────
+
+const BASE_BUDGETS = [90, 115, 140]; // $M per 5-year round
+
+const ROUNDS = [
+  { num:1, tag:'Round 1 · 2025–2030', years:'2025 → 2030', budget:90,
+    title:'2025–2030: Lay the groundwork',
+    intro:'$90M · four options · total cost $122M — you cannot fund everything.',
+    advisor:'ESH Phase 1 ($62M) takes 69% of your budget but is the only route to fossil-free heating. Skip it and that path closes permanently.' },
+  { num:2, tag:'Round 2 · 2030–2035', years:'2030 → 2035', budget:115,
+    title:'2030–2035: Scale up or pivot',
+    intro:'Base $115M plus reinvested savings from Round 1. Options total $207M.',
+    advisor:'ESH Phase 2 ($90M) alone takes most of the base budget. RNG blending ($22M) is cheaper with immediate impact but leaves the gas dependency intact.' },
+  { num:3, tag:'Round 3 · 2035–2040', years:'2035 → 2040', budget:140,
+    title:'2035–2040: The final push',
+    intro:'Base $140M plus reinvested savings. ESH investors may have unlocked a $35M federal grant.',
+    advisor:'Full CEP decarbonisation ($180M) eliminates 96% of remaining emissions in one step — but consumes nearly your entire budget.' }
+];
+
+const DECISIONS = [
+  // ── ROUND 1 · $90M budget · $122M options ─────────────────────
+  { id:'esh1', round:1, sector:'Geothermal',
+    name:'Earth Source Heat — Phase 1 Pilot',
+    desc:'Drill deep wells (4–6 km) to prove 5 MW_t geothermal capacity at 100–150°C bedrock. Unlocks Phase 2 and Full Buildout — the only path to fossil-free heating.',
+    cost:62, co2:3500, annualSavings:0.5,
+    cobenefit:'Unlocks ESH Phase 2 + Full Buildout in later rounds', tradeoff:'69% of your entire R1 budget; technology risk; first-of-kind in U.S.', requires:null },
+  { id:'retrofits1', round:1, sector:'Buildings',
+    name:'Priority Building Retrofits (20 buildings)',
+    desc:'Deep energy retrofits of Cornell\'s 20 highest-consuming research labs — HVAC controls, steam trap replacement, building automation.',
+    cost:35, co2:6000, annualSavings:2.0,
+    cobenefit:'Highest CO₂/dollar in R1; saves $2M/yr in steam costs', tradeoff:'Disruption to active research facilities during installation', requires:null },
+  { id:'led_controls', round:1, sector:'Buildings',
+    name:'LED Lighting & Building Controls',
+    desc:'Campus-wide LED upgrade and demand-controlled ventilation — building on Cornell\'s 2019 programme that replaced 156,000 lamps.',
+    cost:20, co2:3500, annualSavings:1.2,
+    cobenefit:'Saves $1.2M/yr; fast payback; minimal disruption', tradeoff:'Diminishing returns — Cornell has already completed major lighting upgrades', requires:null },
+  { id:'cep_opt', round:1, sector:'Central Plant',
+    name:'CEP Controls & Condensate Recovery',
+    desc:'Upgrade turbine controls and improve condensate return from 60% toward 85% — lifting CHP efficiency from 76% toward 80%.',
+    cost:5, co2:3500, annualSavings:0.7,
+    cobenefit:'Best cost-per-tonne in R1 (~$1,400/MT); zero disruption', tradeoff:'Incremental — does not change gas dependency', requires:null },
+
+  // ── ROUND 2 · $115M base · $207M options ──────────────────────
+  { id:'esh2', round:2, sector:'Geothermal',
+    name:'Earth Source Heat — Phase 2 (20 MW_t)',
+    desc:'Expand geothermal to 20 MW_t, connecting to the campus steam network — displacing ~20% of average annual heating demand from gas.',
+    cost:90, co2:18000, annualSavings:5.0,
+    cobenefit:'Saves ~$5M/yr in gas; unlocks Full Buildout in R3', tradeoff:'Requires ESH Phase 1; 78% of base R2 budget alone', requires:'esh1', reqLabel:'Requires: ESH Phase 1' },
+  { id:'cep_partial', round:2, sector:'Central Plant',
+    name:'CEP Partial Electrification',
+    desc:'Install electric heat pumps at the CEP for shoulder-season steam (~18% of annual demand), reducing gas turbine runtime.',
+    cost:60, co2:15000, annualSavings:3.5,
+    cobenefit:'Saves ~$3.5M/yr; builds infrastructure toward full CEP decarbonisation', tradeoff:'Winter peak still requires gas at full output', requires:null },
+  { id:'rng', round:2, sector:'Central Plant',
+    name:'Renewable Gas Blending — 20% RNG',
+    desc:'Source 20% of CEP gas from certified NY biomethane. No equipment changes required — immediate CO₂ reduction.',
+    cost:22, co2:16000, annualSavings:0,
+    cobenefit:'Immediate 20% CO₂ cut; zero plant downtime', tradeoff:'Ongoing $2.5M/yr fuel premium; doesn\'t eliminate gas dependency', requires:null },
+  { id:'heatpumps', round:2, sector:'Buildings',
+    name:'Building Heat Pump Conversions (30%)',
+    desc:'Convert the 30% of campus buildings most suited to heat pumps, directly reducing steam demand on the CEP.',
+    cost:35, co2:10000, annualSavings:2.2,
+    cobenefit:'Saves ~$2.2M/yr; reduces 27% steam distribution losses', tradeoff:'Older high-temperature steam buildings need full HVAC replacement first', requires:null },
+
+  // ── ROUND 3 · $140M base · $385M options ──────────────────────
+  { id:'cep_full', round:3, sector:'Central Plant',
+    name:'Full CEP Decarbonisation — Retire the Gas Turbines',
+    desc:'Rebuild the Central Energy Plant around heat pumps and grid electricity — eliminating the source of 96% of Cornell\'s CO₂ permanently.',
+    cost:180, co2:70000, annualSavings:9.0,
+    cobenefit:'Eliminates $9M/yr in gas costs forever; removes all fuel price risk', tradeoff:'Largest infrastructure investment Cornell would ever make; 3-yr construction', requires:null },
+  { id:'esh_full', round:3, sector:'Geothermal',
+    name:'Earth Source Heat — Full Campus Buildout (60+ MW_t)',
+    desc:'Complete the geothermal system at 60+ MW_t — supplying ~60% of campus annual heating demand without fossil fuels.',
+    cost:140, co2:38000, annualSavings:7.0,
+    cobenefit:'Fossil-free heating permanently; saves ~$7M/yr', tradeoff:'Requires ESH Phase 2; geological risk at full scale', requires:'esh2', reqLabel:'Requires: ESH Phase 2' },
+  { id:'full_elec', round:3, sector:'Buildings',
+    name:'Complete Campus Electrification',
+    desc:'Convert all remaining buildings to electric heating, completing the exit from the steam distribution network.',
+    cost:45, co2:13000, annualSavings:2.5,
+    cobenefit:'Saves ~$2.5M/yr; eliminates 27% steam distribution losses', tradeoff:'Historic masonry buildings need full HVAC gut-rehabilitation', requires:null },
+  { id:'renew100', round:3, sector:'Renewables & Offsets',
+    name:'100% Renewables + Carbon Sequestration',
+    desc:'Achieve 100% renewable electricity via NYPA hydro + PPAs, and invest in reforestation and soil carbon on Cornell natural lands through CALS.',
+    cost:30, co2:7000, annualSavings:0.5,
+    cobenefit:'Verifiable commitment; CLCPA-aligned; biodiversity and teaching value', tradeoff:'Modest absolute CO₂ impact given already-clean NY grid', requires:null }
+];
+
+const WILDCARDS = [
+  { after:1, kicker:'⚡ Energy Market Shock',
+    title:'Natural gas prices spike 45%',
+    body:'Geopolitical supply disruption has raised Cornell\'s annual gas bill by ~$3.5M. The financial case for reducing gas dependency is now as urgent as the environmental one.',
+    impact:'+$8M added to your Round 2 budget from accelerated efficiency savings.',
+    effect:'gas_shock' },
+  { after:2, kicker:'🌿 Federal Grant',
+    title:'DOE awards Cornell a $35M Earth Source Heat grant',
+    body:'Cornell\'s prior ESH investment made it the leading candidate for a national geothermal demonstration award.',
+    impact:'+$35M added to Round 3 budget — but only if ESH Phase 1 was funded in Round 1.',
+    effect:'esh_grant' }
+];
+
+// ═══════════════════════════════════════════════════════════
+// GAME STATE
+// ═══════════════════════════════════════════════════════════
+
+const G = {
+  role: null,
+  round: 0,
+  co2: 119000,
+  co2Checkpoints: [119000],
+  budgets: [90, 115, 140],
+  reinvested: [0, 0, 0],
+  spent: [0, 0, 0],
+  selected: {1:[], 2:[], 3:[]},
+  wildcardEffects: {},
+  baselineCo2: 303000
+};
+
+// Historical data (metric tons)
+const HISTORY = [
+  {yr:1990, co2:303000},
+  {yr:2000, co2:233000},
+  {yr:2006, co2:244000},
+  {yr:2012, co2:128000},
+  {yr:2018, co2:167000},
+  {yr:2024, co2:119000}
+];
+
+// ═══════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════
+
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+  updateProgress(id);
+}
+
+function updateProgress(id) {
+  const steps = {
+    's-intro':0,'s-context':5,'s-role':10,
+    's-round':G.round===1?20:G.round===2?45:70,
+    's-rresults':G.round===1?35:G.round===2?60:88,
+    's-results':100
+  };
+  const pct = steps[id] ?? 0;
+  document.getElementById('prog-fill').style.width = pct+'%';
+  const labels = {
+    's-intro':'Introduction','s-context':'Energy Systems','s-role':'Role Selection',
+    's-round':'Round '+(G.round||1),'s-rresults':'Round '+(G.round||1)+' Results','s-results':'Final Results'
+  };
+  document.getElementById('prog-label').textContent = labels[id] || '';
+}
+
+// ═══════════════════════════════════════════════════════════
+// ROLE SELECTION
+// ═══════════════════════════════════════════════════════════
+
+function selectRole(el) {
+  document.querySelectorAll('.role-card').forEach(c => c.classList.remove('sel'));
+  el.classList.add('sel');
+  G.role = el.dataset.role;
+  const btn = document.getElementById('role-btn');
+  btn.disabled = false;
+  btn.style.opacity = '1';
+}
+
+function startGame() {
+  if (!G.role) return;
+  G.round = 1;
+  loadRound(1);
+  go('s-round');
+}
+
+// ═══════════════════════════════════════════════════════════
+// ROUND RENDERING
+// ═══════════════════════════════════════════════════════════
+
+function loadRound(n) {
+  const R = ROUNDS[n-1];
+  G.round = n;
+
+  // Calculate reinvested savings from prior round
+  let reinvest = 0;
+  if (n > 1) {
+    G.selected[n-1].forEach(id => {
+      const d = DECISIONS.find(x => x.id === id);
+      if (d && d.annualSavings) reinvest += d.annualSavings * 5; // 5-year period
+    });
+    G.reinvested[n-1] = Math.round(reinvest);
+  }
+
+  // Apply wildcard effects
+  let bonus = G.reinvested[n-1] || 0;
+  if (G.wildcardEffects.gas_shock && n === 2) bonus += 8;
+  if (G.wildcardEffects.esh_grant && n === 3 &&
+      (G.selected[1].includes('esh1') || G.selected[2].includes('esh2'))) bonus += 35;
+
+  const budget = BASE_BUDGETS[n-1] + bonus;
+  G.budgets[n-1] = budget;
+  G.selected[n] = [];
+  G.spent[n-1] = 0;
+
+  // Header
+  document.getElementById('r-tag').textContent = R.tag;
+  document.getElementById('r-years').textContent = R.years;
+  document.getElementById('r-title').textContent = R.title;
+  document.getElementById('r-intro').textContent = R.intro;
+  document.getElementById('r-dec-head').textContent = 'Select investments · ' + R.years;
+
+  // Advisor with budget breakdown
+  let advisorHTML = `<strong>Advisor note:</strong> ${R.advisor}`;
+  if (bonus > 0) {
+    const parts = [];
+    if (G.reinvested[n-1] > 0) parts.push(`$${G.reinvested[n-1]}M reinvested from prior-round savings`);
+    if (G.wildcardEffects.gas_shock && n===2) parts.push('$8M accelerated gas-savings from price shock');
+    if (G.wildcardEffects.esh_grant && n===3) parts.push('$35M DOE federal grant');
+    advisorHTML += `<br><br><strong style="color:var(--green)">Budget boost this round: +$${bonus}M</strong> (${parts.join(' + ')}) → total available: <strong>$${budget}M</strong>`;
+  }
+  document.getElementById('advisor-round').innerHTML = advisorHTML;
+
+  updateBudgetUI(n);
+  updateEmissionsUI();
+
+  // Decisions
+  const decs = DECISIONS.filter(d => d.round === n);
+  const grid = document.getElementById('dec-grid');
+  grid.innerHTML = '';
+  decs.forEach(d => {
+    const prevSel = n > 1 ? (G.selected[n-1] || []) : [];
+    const isLocked = d.requires && !prevSel.includes(d.requires);
+    const card = document.createElement('div');
+    card.className = 'dec-card' + (isLocked ? ' locked' : '');
+    card.id = 'card-' + d.id;
+    card.onclick = () => !isLocked && toggleDecision(d.id);
+    const savingsNote = d.annualSavings > 0
+      ? `<span style="color:var(--green)">↩ Saves $${d.annualSavings}M/yr → reinvested next round</span> &nbsp;·&nbsp; ` : '';
+    card.innerHTML = `
+      <div>
+        ${isLocked ? `<div class="dec-lock">🔒 ${d.reqLabel}</div>` : ''}
+        <div class="dec-sector">${d.sector}</div>
+        <div class="dec-name">${d.name}</div>
+        <div class="dec-desc">${d.desc}</div>
+        <div class="dec-metrics">
+          <div class="dm co2"><span>CO₂ reduction/yr:</span><span class="v"> −${d.co2.toLocaleString()} MT</span></div>
+          <div class="dm cost"><span>Capital:</span><span class="v"> $${d.cost}M</span></div>
+        </div>
+        <div style="font-size:.78rem;color:var(--muted);margin-top:8px">
+          ${savingsNote}<span style="color:var(--green)">✓ ${d.cobenefit}</span><br>
+          <span style="color:#9CA3AF">⚠ ${d.tradeoff}</span>
+        </div>
+      </div>
+      <div class="dec-badge" id="badge-${d.id}">$${d.cost}M</div>
+    `;
+    grid.appendChild(card);
+  });
+
+  document.getElementById('tally').style.display = 'flex';
+  updateTallyUI(n);
+}
+
+function toggleDecision(id) {
+  const n = G.round;
+  const d = DECISIONS.find(x => x.id === id);
+  if (!d) return;
+  const sel = G.selected[n];
+  const idx = sel.indexOf(id);
+  if (idx > -1) {
+    // Deselect
+    sel.splice(idx, 1);
+    G.spent[n-1] -= d.cost;
+  } else {
+    // Check budget
+    if (G.spent[n-1] + d.cost > G.budgets[n-1]) {
+      flashBudget(); return;
+    }
+    sel.push(id);
+    G.spent[n-1] += d.cost;
+  }
+  // Update card UI
+  const card = document.getElementById('card-' + id);
+  const badge = document.getElementById('badge-' + id);
+  if (sel.includes(id)) {
+    card.classList.add('chosen');
+    badge.textContent = '✓ Selected';
+  } else {
+    card.classList.remove('chosen');
+    badge.textContent = '$' + d.cost + 'M';
+  }
+  updateBudgetUI(n);
+  updateTallyUI(n);
+}
+
+function flashBudget() {
+  const strip = document.querySelector('.budget-strip');
+  strip.style.borderColor = 'var(--red)';
+  strip.style.background = 'var(--redlight)';
+  setTimeout(() => { strip.style.borderColor=''; strip.style.background=''; }, 800);
+}
+
+function updateBudgetUI(n) {
+  const budget = G.budgets[n-1];
+  const remaining = budget - G.spent[n-1];
+  document.getElementById('bud-remaining').textContent = '$' + remaining + 'M';
+  document.getElementById('bud-bar').style.width = Math.max(0,(remaining/budget)*100) + '%';
+  document.getElementById('bud-bar').style.background = remaining < 30 ? 'var(--red)' : 'var(--green)';
+}
+
+function updateTallyUI(n) {
+  const cnt = G.selected[n].length;
+  const spent = G.spent[n-1];
+  const rem = G.budgets[n-1] - spent;
+  document.getElementById('tally-count').textContent = cnt;
+  document.getElementById('tally-cost').textContent = '$' + spent + 'M';
+  document.getElementById('tally-remaining').textContent = '$' + rem + 'M remaining';
+}
+
+function updateEmissionsUI() {
+  const co2 = G.co2;
+  document.getElementById('r-co2-val').textContent = co2.toLocaleString() + ' metric tons';
+  const pct = (co2 / G.baselineCo2) * 100;
+  document.getElementById('r-co2-bar').style.width = Math.min(100,pct) + '%';
+  document.getElementById('r-co2-bar').style.background =
+    co2 < 30000 ? 'var(--green)' : co2 < 70000 ? 'var(--amber)' : 'var(--red)';
+}
+
+function clearRoundSelections() {
+  const n = G.round;
+  G.selected[n] = [];
+  G.spent[n-1] = 0;
+  document.querySelectorAll('.dec-card').forEach(c => {
+    c.classList.remove('chosen');
+  });
+  DECISIONS.filter(d => d.round===n).forEach(d => {
+    const badge = document.getElementById('badge-'+d.id);
+    if (badge) badge.textContent = '$'+d.cost+'M';
+  });
+  updateBudgetUI(n);
+  updateTallyUI(n);
+}
+
+// ═══════════════════════════════════════════════════════════
+// SUBMIT ROUND
+// ═══════════════════════════════════════════════════════════
+
+function submitRound() {
+  const n = G.round;
+  // Calculate CO₂ reduction
+  let reduction = 0;
+  G.selected[n].forEach(id => {
+    const d = DECISIONS.find(x => x.id === id);
+    if (d) reduction += d.co2;
+  });
+
+  // Apply wildcard modifiers
+  if (G.wildcardEffects.gas_cost_up && n===2) {
+    // No change to CO2 numbers, but adds narrative weight
+  }
+
+  const newCo2 = Math.max(0, G.co2 - reduction);
+  const prevCo2 = G.co2;
+  G.co2 = newCo2;
+  G.co2Checkpoints.push(newCo2);
+
+  // Show round results
+  showRoundResults(n, prevCo2, newCo2, reduction);
+}
+
+function showRoundResults(n, prev, curr, reduction) {
+  const endYear = 2025 + n*5;
+  const pctBelow = Math.round((1 - curr/G.baselineCo2)*100);
+  const pctReduction = reduction > 0 ? Math.round((reduction/prev)*100) : 0;
+
+  document.getElementById('rr-kicker').textContent = `Round ${n} complete · ${endYear}`;
+  document.getElementById('rr-title').textContent = n===1 ? 'The foundation is set' : n===2 ? 'Momentum builds' : 'The final accounting';
+
+  const co2El = document.getElementById('rr-co2-new');
+  co2El.textContent = curr.toLocaleString();
+  co2El.style.color = curr < 30000 ? 'var(--green)' : curr < 70000 ? 'var(--amber)' : 'var(--red)';
+  document.getElementById('rr-reduction').textContent = reduction > 0 ? '−' + reduction.toLocaleString() : 'None';
+  document.getElementById('rr-pct-1990').textContent = pctBelow + '%';
+
+  document.getElementById('rr-narrative').textContent = reduction === 0
+    ? `No investments this period. Emissions unchanged at ${curr.toLocaleString()} MT.`
+    : `Down ${pctReduction}% this round — ${curr.toLocaleString()} MT, now ${pctBelow}% below the 1990 baseline.`;
+
+  // Compact chosen list
+  const sel = G.selected[n];
+  let listHTML = sel.length === 0
+    ? '<div style="color:var(--muted);font-size:.85rem;font-style:italic">No investments selected.</div>'
+    : sel.map(id => {
+        const d = DECISIONS.find(x => x.id===id);
+        return d ? `<div style="display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:.85rem"><span>✓ ${d.name.replace(/ \[.*\]/,'')}</span><span style="color:var(--green);white-space:nowrap;margin-left:12px">−${d.co2.toLocaleString()} MT · $${d.cost}M</span></div>` : '';
+      }).join('');
+  document.getElementById('rr-chosen-list').innerHTML = listHTML;
+
+  // Advisor
+  let adv = '';
+  if (n===1 && sel.includes('esh1')) adv = '<strong>ESH Phase 1 funded.</strong> This unlocks Phase 2 and Full Buildout — the game\'s largest CO₂ levers. The upfront cost pays forward.';
+  else if (n===1 && !sel.includes('esh1')) adv = '<strong>ESH not funded.</strong> The geothermal pathway is now permanently closed. Round 2 and 3 options are limited to efficiency and partial electrification.';
+  else if (n===2 && reduction > 25000) adv = '<strong>Strong round.</strong> Gas dependency is falling. The path to deep decarbonisation is open in Round 3.';
+  else if (n===2) adv = '<strong>Modest progress.</strong> The gas turbines remain the dominant emissions source. Round 3 will require the largest available lever to reach meaningful reductions.';
+  else adv = '<strong>Final round complete.</strong> See your overall trajectory and legacy below.';
+  document.getElementById('rr-advisor').innerHTML = adv;
+
+  // Nav
+  const navDiv = document.getElementById('rr-nav');
+  navDiv.innerHTML = '';
+  if (n < 3) {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-red';
+    btn.textContent = 'Round ' + (n+1) + ' →';
+    btn.onclick = () => showWildcard(n);
+    navDiv.appendChild(btn);
+  } else {
+    const btn = document.createElement('button');
+    btn.className = 'btn btn-red';
+    btn.textContent = 'See final results →';
+    btn.onclick = showFinalResults;
+    navDiv.appendChild(btn);
+  }
+
+  go('s-rresults');
+}
+
+// ═══════════════════════════════════════════════════════════
+// WILDCARDS
+// ═══════════════════════════════════════════════════════════
+
+let pendingAfterWildcard = null;
+
+function showWildcard(afterRound) {
+  const wc = WILDCARDS.find(w => w.after === afterRound);
+  if (!wc) { proceedToNextRound(afterRound); return; }
+  document.getElementById('wc-kicker').textContent = wc.kicker;
+  document.getElementById('wc-title').textContent = wc.title;
+  document.getElementById('wc-body').textContent = wc.body;
+  document.getElementById('wc-impact').textContent = wc.impact;
+  G.wildcardEffects[wc.effect] = true;
+  pendingAfterWildcard = afterRound;
+  document.getElementById('wc-overlay').classList.add('open');
+}
+
+function closeWildcard() {
+  document.getElementById('wc-overlay').classList.remove('open');
+  proceedToNextRound(pendingAfterWildcard);
+}
+
+function proceedToNextRound(afterRound) {
+  const nextRound = afterRound + 1;
+  G.round = nextRound;
+  loadRound(nextRound);
+  go('s-round');
+}
+
+// ═══════════════════════════════════════════════════════════
+// FINAL RESULTS
+// ═══════════════════════════════════════════════════════════
+
+function showFinalResults() {
+  const finalCo2 = G.co2;
+  const pctBelow1990 = Math.round((1 - finalCo2/G.baselineCo2)*100);
+  const totalInvested = G.spent.reduce((a,b)=>a+b,0);
+
+  // Score + verdict
+  let scoreClass, verdict, subtitle;
+  if (finalCo2 <= 10000) {
+    scoreClass = 'score-great';
+    subtitle = 'Near carbon neutrality';
+    verdict = `${pctBelow1990}% below 1990 — an extraordinary outcome. Cornell's gas turbines are retired; deep geothermal and/or clean electricity now power the campus. This is the level of ambition the climate requires.`;
+  } else if (finalCo2 <= 35000) {
+    scoreClass = 'score-good';
+    subtitle = 'Major progress';
+    verdict = `${pctBelow1990}% below 1990. The campus energy system has fundamentally changed. The remaining ${finalCo2.toLocaleString()} MT are the hardest to eliminate — but the trajectory is right.`;
+  } else if (finalCo2 <= 70000) {
+    scoreClass = 'score-ok';
+    subtitle = 'Meaningful but incomplete';
+    verdict = `${pctBelow1990}% below 1990. Real investments were made, but the gas turbines remain largely intact. The Central Energy Plant is still the dominant emissions source — and the hardest problem is unsolved.`;
+  } else {
+    scoreClass = 'score-low';
+    subtitle = 'The transition has barely begun';
+    verdict = `Only ${pctBelow1990}% below 1990 by 2040. The gas CHP still dominates. Without bold infrastructure investment, Cornell's carbon neutrality commitment remains out of reach.`;
+  }
+
+  document.getElementById('final-score').textContent = finalCo2.toLocaleString() + ' MT';
+  document.getElementById('final-score').className = 'result-score ' + scoreClass;
+  document.getElementById('final-subtitle').textContent = subtitle;
+  document.getElementById('final-verdict').textContent = verdict;
+
+  // Advisor
+  const allSel = [...G.selected[1],...G.selected[2],...G.selected[3]];
+  let adv = '';
+  if (allSel.includes('cep_full')) adv = 'Full CEP decarbonisation was your decisive move — the single action that eliminates 96% of Cornell\'s emissions. ';
+  if (allSel.includes('esh_full')) adv += 'Earth Source Heat at full scale provides permanent fossil-free heating for generations. ';
+  if (!allSel.includes('esh1')) adv += 'Earth Source Heat was never started — leaving the most durable long-term pathway unexplored. ';
+  if (!adv) adv = 'Every investment reduced both emissions and long-term fuel cost risk. Try again to see how different choices change the outcome.';
+  document.getElementById('final-advisor').innerHTML = '<strong>What mattered most:</strong> ' + adv;
+
+  drawTrajectoryChart();
+  go('s-results');
+}
+
+// ═══════════════════════════════════════════════════════════
+// TRAJECTORY CHART (SVG)
+// ═══════════════════════════════════════════════════════════
+
+function drawTrajectoryChart() {
+  const svg = document.getElementById('traj-svg');
+  const W=640, H=260, padL=60, padR=30, padT=20, padB=40;
+  const plotW = W - padL - padR;
+  const plotH = H - padT - padB;
+
+  const allYears = [1990,2000,2006,2012,2018,2024,2030,2035,2040];
+  const minYr=1990, maxYr=2040;
+  const minCo2=0, maxCo2=330000;
+
+  function xP(yr) { return padL + (yr-minYr)/(maxYr-minYr)*plotW; }
+  function yP(v)  { return padT + plotH - (v-minCo2)/(maxCo2-minCo2)*plotH; }
+
+  let html = '';
+
+  // Grid lines
+  [0,50000,100000,150000,200000,250000,300000].forEach(v => {
+    const y = yP(v);
+    html += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#E5DDD6" stroke-width="1"/>`;
+    html += `<text x="${padL-6}" y="${y+4}" text-anchor="end" font-size="9" font-family="Lora,serif" fill="#9CA3AF">${(v/1000).toFixed(0)}K</text>`;
+  });
+
+  // Year labels
+  [1990,2000,2010,2020,2030,2040].forEach(yr => {
+    html += `<text x="${xP(yr)}" y="${H-6}" text-anchor="middle" font-size="9" font-family="Lora,serif" fill="#9CA3AF">${yr}</text>`;
+    html += `<line x1="${xP(yr)}" y1="${padT}" x2="${xP(yr)}" y2="${H-padB}" stroke="#F0EBE3" stroke-width="1"/>`;
+  });
+
+  // Net zero line
+  html += `<line x1="${padL}" y1="${yP(0)}" x2="${W-padR}" y2="${yP(0)}" stroke="#166534" stroke-width="1" stroke-dasharray="6,4" opacity=".6"/>`;
+  html += `<text x="${W-padR+4}" y="${yP(0)+4}" font-size="9" font-family="Lora,serif" fill="#166534">Net zero</text>`;
+
+  // Historical line (solid gray)
+  const hist = HISTORY;
+  let histPath = `M ${xP(hist[0].yr)} ${yP(hist[0].co2)}`;
+  for(let i=1;i<hist.length;i++) histPath += ` L ${xP(hist[i].yr)} ${yP(hist[i].co2)}`;
+  html += `<path d="${histPath}" fill="none" stroke="#6B6460" stroke-width="2"/>`;
+
+  // Historical dots
+  hist.forEach(h => {
+    html += `<circle cx="${xP(h.yr)}" cy="${yP(h.co2)}" r="4" fill="#6B6460"/>`;
+  });
+
+  // Player trajectory (dashed colored line from 2024 → 2040)
+  const checkpoints = [
+    {yr:2024, co2:119000},
+    {yr:2030, co2:G.co2Checkpoints[1]??119000},
+    {yr:2035, co2:G.co2Checkpoints[2]??G.co2Checkpoints[1]??119000},
+    {yr:2040, co2:G.co2}
+  ];
+  const finalCo2 = G.co2;
+  const playerColor = finalCo2 < 20000 ? '#166534' : finalCo2 < 60000 ? '#B45309' : '#B31B1B';
+
+  let playerPath = `M ${xP(checkpoints[0].yr)} ${yP(checkpoints[0].co2)}`;
+  for(let i=1;i<checkpoints.length;i++) playerPath += ` L ${xP(checkpoints[i].yr)} ${yP(checkpoints[i].co2)}`;
+  html += `<path d="${playerPath}" fill="none" stroke="${playerColor}" stroke-width="2.5" stroke-dasharray="8,4"/>`;
+
+  checkpoints.slice(1).forEach(c => {
+    html += `<circle cx="${xP(c.yr)}" cy="${yP(c.co2)}" r="5" fill="${playerColor}" stroke="#fff" stroke-width="1.5"/>`;
+    if (c.yr===2040) {
+      html += `<text x="${xP(c.yr)+8}" y="${yP(c.co2)-6}" font-size="10" font-family="Playfair Display,serif" font-weight="700" fill="${playerColor}">${(c.co2/1000).toFixed(0)}K</text>`;
+    }
+  });
+
+  // Legend
+  html += `<line x1="${padL}" y1="${H-10}" x2="${padL+30}" y2="${H-10}" stroke="#6B6460" stroke-width="2"/>`;
+  html += `<text x="${padL+36}" y="${H-6}" font-size="9" font-family="Lora,serif" fill="#6B6460">Historical</text>`;
+  html += `<line x1="${padL+100}" y1="${H-10}" x2="${padL+130}" y2="${H-10}" stroke="${playerColor}" stroke-width="2" stroke-dasharray="6,3"/>`;
+  html += `<text x="${padL+136}" y="${H-6}" font-size="9" font-family="Lora,serif" fill="${playerColor}">Your trajectory</text>`;
+
+  svg.innerHTML = html;
+}
+
+// ═══════════════════════════════════════════════════════════
+// SANKEY + SEASONAL CHART (JS-generated, all MW units)
+// ═══════════════════════════════════════════════════════════
+// Validated FY2024: 1 tBtu/yr = 33.456 MW_avg
+// Natural Gas:  2.61 tBtu = 87.3 MW_fuel
+// Grid+Hydro:   (38,200+4,400) MWh ÷ 8760 = 4.9 MW_e
+// Lake free:    (0.635-0.030) tBtu = 20.2 MW_t (COP=21 from Cayuga)
+// CHP elec out: 214,200 MWh ÷ 8760 = 24.5 MW_e (net after CEP internal ~1.9 MW → campus 22.6 MW_e)
+// Steam gross:  1.29 tBtu = 43.2 MW_t → sales 25.1 MW_t, dist loss 13.0 MW_t, cond-for-elec 5.0 MW_t
+// CHP losses:   87.3 - (24.5 + 43.2) × ... actually CEP eff 76%: losses = 87.3×(1-0.76) ≈ 21 MW
+// Total losses+export: 87.3+4.9+20.2 - (25.1+22.6+17.6+4.4) = 112.4 - 69.7 = 42.7 MW
+
+function buildSankey() {
+  const el = document.getElementById('sankey-svg');
+  if (!el) return;
+  let s = '';
+  const F = "Lora,serif", PF = "Playfair Display,serif";
+  const SC = 1.8; // px per MW
+
+  // Validated data
+  const NG = 87.3, GH = 4.9, LK = 20.2;           // inputs
+  const HT = 25.1, EL = 22.6, CL = 17.6, EX = 4.4, LS = 42.7; // outputs
+  const TOT = NG + GH + LK;                         // 112.4 MW
+
+  // ── Geometry ──
+  const LBX = 130;   // input bar left x
+  const LBW = 16;    // input bar width
+  const CB1 = 215;   // center box left
+  const CB2 = 368;   // center box right
+  const OBX = 435;   // output bar left x
+  const OBW = 16;
+  const Y0  = 22;
+  const CBH = TOT * SC; // center box total height = 202px
+
+  // Input bar y positions (with 5px gaps)
+  const NG_Y = Y0,               NG_H = NG * SC;   // 157px
+  const GH_Y = NG_Y+NG_H+5,     GH_H = GH * SC;   // 9px
+  const LK_Y = GH_Y+GH_H+5,     LK_H = LK * SC;   // 36px
+
+  // Center box LEFT edge (proportional, no gaps)
+  const cbLng_y = Y0,                        cbLng_h = NG/TOT*CBH;  // 0→157
+  const cbLgh_y = cbLng_y + cbLng_h,         cbLgh_h = GH/TOT*CBH;  // 157→166
+  const cbLlk_y = cbLgh_y + cbLgh_h,         cbLlk_h = LK/TOT*CBH;  // 166→202
+
+  // Center box RIGHT edge (proportional, no gaps)
+  const cbRht_y = Y0,                        cbRht_h = HT/TOT*CBH;
+  const cbRel_y = cbRht_y + cbRht_h,         cbRel_h = EL/TOT*CBH;
+  const cbRcl_y = cbRel_y + cbRel_h,         cbRcl_h = CL/TOT*CBH;
+  const cbRex_y = cbRcl_y + cbRcl_h,         cbRex_h = EX/TOT*CBH;
+  const cbRls_y = cbRex_y + cbRex_h,         cbRls_h = CBH - cbRht_h - cbRel_h - cbRcl_h - cbRex_h;
+
+  // Output bar y positions (small gaps, starting at same Y0)
+  const G4 = 4;
+  const HT_Y = Y0,               HT_H = cbRht_h;
+  const EL_Y = HT_Y+HT_H+G4,    EL_H = cbRel_h;
+  const CL_Y = EL_Y+EL_H+G4,    CL_H = cbRcl_h;
+  const EX_Y = CL_Y+CL_H+G4,    EX_H = cbRex_h;
+  const LS_Y = EX_Y+EX_H+G4,    LS_H = cbRls_h;
+
+  // Bezier band helper
+  function band(x1,yt1,yb1, x2,yt2,yb2, col, op=0.20) {
+    const mx = (x1+x2)/2;
+    s += `<path d="M${x1},${yt1} C${mx},${yt1} ${mx},${yt2} ${x2},${yt2} L${x2},${yb2} C${mx},${yb2} ${mx},${yb1} ${x1},${yb1} Z" fill="${col}" opacity="${op}"/>`;
+  }
+  function bar(x,y,w,h,col) { s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${col}" rx="1"/>`; }
+  function txt(x,y,anchor,sz,col,wt,str) {
+    s += `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="${F}" font-size="${sz}" fill="${col}" ${wt?'font-weight="700"':''}>${str}</text>`;
+  }
+  function ptxt(x,y,anchor,sz,col,str) {
+    s += `<text x="${x}" y="${y}" text-anchor="${anchor}" font-family="${PF}" font-size="${sz}" font-weight="700" fill="${col}">${str}</text>`;
+  }
+
+  // ── INPUT LABELS (right-aligned at x = LBX-4) ──
+  const LX = LBX - 4;
+  // Gas (tall bar — 3 lines)
+  ptxt(LX, NG_Y+NG_H/2-14, 'end', 10, '#C2440A', 'Natural Gas');
+  txt(LX, NG_Y+NG_H/2-1, 'end', 9, '#1C1917', false, '87.3 MW_fuel');
+  txt(LX, NG_Y+NG_H/2+11, 'end', 8.5, '#B31B1B', false, '→ 96% of CO₂');
+  // Grid + Hydro
+  ptxt(LX, GH_Y+GH_H/2+3, 'end', 9, '#D97706', 'Grid + Hydro');
+  txt(LX, GH_Y+GH_H/2+14, 'end', 8, '#6B6460', false, '4.9 MW_e');
+  // Lake (free thermal)
+  ptxt(LX, LK_Y+LK_H/2-5, 'end', 9, '#1D4ED8', 'Cayuga Lake (free)');
+  txt(LX, LK_Y+LK_H/2+7, 'end', 8.5, '#1D4ED8', false, '20.2 MW_t');
+  txt(LX, LK_Y+LK_H/2+18, 'end', 8, '#6B6460', false, 'COP = 21');
+
+  // ── INPUT BARS ──
+  bar(LBX, NG_Y, LBW, NG_H, '#C2440A');
+  bar(LBX, GH_Y, LBW, GH_H, '#D97706');
+  bar(LBX, LK_Y, LBW, LK_H, '#1D4ED8');
+
+  // ── FLOW BANDS: inputs → center box left ──
+  band(LBX+LBW, NG_Y, NG_Y+NG_H,   CB1, cbLng_y, cbLng_y+cbLng_h, '#C2440A');
+  band(LBX+LBW, GH_Y, GH_Y+GH_H,   CB1, cbLgh_y, cbLgh_y+cbLgh_h, '#D97706');
+  band(LBX+LBW, LK_Y, LK_Y+LK_H,   CB1, cbLlk_y, cbLlk_y+cbLlk_h, '#1D4ED8');
+
+  // ── CENTER BOX ──
+  s += `<rect x="${CB1}" y="${Y0}" width="${CB2-CB1}" height="${CBH}" fill="#FFF8F8" stroke="#B31B1B" stroke-width="1.5" rx="3"/>`;
+  const bcx = (CB1+CB2)/2, bcy = Y0+CBH/2;
+  ptxt(bcx, bcy-24, 'middle', 10, '#1C1917', 'CORNELL');
+  ptxt(bcx, bcy-11, 'middle', 10, '#1C1917', 'ENERGY SYSTEM');
+  txt(bcx, bcy+4, 'middle', 8.5, '#6B6460', false, 'CHP Gas Turbines · LSC');
+  txt(bcx, bcy+17, 'middle', 8, '#B31B1B', false, '76% CHP efficiency');
+  txt(bcx, bcy+29, 'middle', 7.5, '#6B6460', false, '115,000 MT CO₂/yr');
+
+  // ── FLOW BANDS: center box right → outputs ──
+  band(CB2, cbRht_y, cbRht_y+cbRht_h,   OBX, HT_Y, HT_Y+HT_H, '#B31B1B');
+  band(CB2, cbRel_y, cbRel_y+cbRel_h,   OBX, EL_Y, EL_Y+EL_H, '#D97706');
+  band(CB2, cbRcl_y, cbRcl_y+cbRcl_h,   OBX, CL_Y, CL_Y+CL_H, '#1D4ED8');
+  band(CB2, cbRex_y, cbRex_y+cbRex_h,   OBX, EX_Y, EX_Y+EX_H, '#6B7280');
+  band(CB2, cbRls_y, cbRls_y+cbRls_h,   OBX, LS_Y, LS_Y+LS_H, '#9CA3AF');
+
+  // ── OUTPUT BARS ──
+  bar(OBX, HT_Y, OBW, HT_H, '#B31B1B');
+  bar(OBX, EL_Y, OBW, EL_H, '#D97706');
+  bar(OBX, CL_Y, OBW, CL_H, '#1D4ED8');
+  bar(OBX, EX_Y, OBW, EX_H, '#6B7280');
+  bar(OBX, LS_Y, OBW, LS_H, '#9CA3AF');
+
+  // ── OUTPUT LABELS ──
+  const OLX = OBX + OBW + 5;
+  [
+    [HT_Y+HT_H/2, '#B31B1B', 'Campus Heat (steam)', '25.1 MW_t delivered'],
+    [EL_Y+EL_H/2, '#D97706', 'Campus Electricity', '22.6 MW_e (net sales)'],
+    [CL_Y+CL_H/2, '#1D4ED8', 'Campus Cooling (LSC)', '17.6 MW_t delivered'],
+    [EX_Y+EX_H/2, '#6B7280', 'Grid Export', '4.4 MW_e sold back'],
+    [LS_Y+LS_H/2, '#9CA3AF', 'Losses to environment', '~43 MW (combustion + pipes)']
+  ].forEach(([cy, col, lbl, sub]) => {
+    ptxt(OLX, cy-4, 'start', 9, col, lbl);
+    txt(OLX, cy+8, 'start', 8, '#6B6460', false, sub);
+  });
+
+  // ── DIVIDER between Sankey and seasonal chart ──
+  s += `<line x1="598" y1="10" x2="598" y2="280" stroke="#DDD5C8" stroke-width="1" stroke-dasharray="3,2"/>`;
+
+  // ── SEASONAL STACKED AREA CHART ──
+  // Monthly avg demand profiles — calibrated to FY2024 annuals
+  // Heat avg=25.1 MW_t, Elec avg=22.8 MW_e, Cool avg=21.2 MW_t
+  const H = [58.6,51.5,42.2,23.4,9.4,1.9,0.2,0.5,5.2,21.1,35.2,51.5];
+  const E = [23.0,22.0,22.0,22.0,22.0,23.0,24.0,24.0,22.0,22.0,23.0,24.0];
+  const C = [9,8,9,14,23,36,47,43,28,17,11,9];
+  const MONS = ['J','F','M','A','M','J','J','A','S','O','N','D'];
+  const FULLMONS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+
+  const SX=610, SY0=270, SY1=18, SW=280, SH=SY0-SY1;
+  const YMAX=135;
+  const sy = v => SY0 - (v/YMAX)*SH;
+  const mw = SW/12;
+
+  // Chart background
+  s += `<rect x="${SX}" y="${SY1}" width="${SW}" height="${SH}" fill="white" stroke="#DDD5C8" stroke-width="1"/>`;
+
+  // Y-grid lines and labels
+  [0,25,50,75,100,125].forEach(v => {
+    const gy = sy(v);
+    s += `<line x1="${SX}" y1="${gy}" x2="${SX+SW}" y2="${gy}" stroke="${v===0?'#DDD5C8':'#F0EBE3'}" stroke-width="${v===0?1:0.5}"/>`;
+    s += `<text x="${SX-4}" y="${gy+3.5}" text-anchor="end" font-family="${F}" font-size="8" fill="#9CA3AF">${v}</text>`;
+  });
+
+  // Stacked area helper (step-area)
+  function stepArea(topArr, botArr, col, op) {
+    let pts = '';
+    for(let i=0;i<12;i++) pts+=`${SX+i*mw},${sy(topArr[i])} ${SX+(i+1)*mw},${sy(topArr[i])} `;
+    for(let i=11;i>=0;i--) pts+=`${SX+(i+1)*mw},${sy(botArr[i])} ${SX+i*mw},${sy(botArr[i])} `;
+    s += `<polygon points="${pts}" fill="${col}" opacity="${op}"/>`;
+  }
+
+  const Z  = Array(12).fill(0);
+  const HE = H.map((h,i)=>h+E[i]);
+  const HEC= H.map((h,i)=>h+E[i]+C[i]);
+
+  stepArea(H,   Z,  '#B31B1B', 0.80);
+  stepArea(HE,  H,  '#D97706', 0.82);
+  stepArea(HEC, HE, '#1D4ED8', 0.72);
+
+  // Month dividers and labels
+  MONS.forEach((m,i) => {
+    if(i>0) s += `<line x1="${SX+i*mw}" y1="${SY1}" x2="${SX+i*mw}" y2="${SY0}" stroke="#E5DDD6" stroke-width="0.4"/>`;
+    s += `<text x="${SX+(i+0.5)*mw}" y="${SY0+11}" text-anchor="middle" font-family="${F}" font-size="8" fill="#9CA3AF">${m}</text>`;
+  });
+
+  // Avg demand lines (dashed horizontal)
+  const avgs = [{v:25.1,col:'#B31B1B'},{v:25.1+22.8,col:'#D97706'},{v:25.1+22.8+21.2,col:'#1D4ED8'}];
+  avgs.forEach(a => {
+    s += `<line x1="${SX}" y1="${sy(a.v)}" x2="${SX+SW}" y2="${sy(a.v)}" stroke="${a.col}" stroke-width="0.7" stroke-dasharray="4,3" opacity="0.6"/>`;
+  });
+
+  // Annotations: Jan peak heat, Jul cooling peak
+  const janHTtop = sy(H[0]);
+  s += `<text x="${SX+0.5*mw}" y="${janHTtop+14}" text-anchor="middle" font-family="${F}" font-size="8.5" fill="white" font-weight="700">59 MW_t</text>`;
+  s += `<text x="${SX+0.5*mw}" y="${janHTtop+24}" text-anchor="middle" font-family="${F}" font-size="7.5" fill="rgba(255,255,255,.9)">Jan heat peak</text>`;
+
+  const julCLtop = sy(HEC[6]);
+  s += `<text x="${SX+6.5*mw}" y="${julCLtop+13}" text-anchor="middle" font-family="${F}" font-size="8.5" fill="white" font-weight="700">~118 MW</text>`;
+  s += `<text x="${SX+6.5*mw}" y="${julCLtop+23}" text-anchor="middle" font-family="${F}" font-size="7.5" fill="rgba(255,255,255,.9)">Jul peak stack</text>`;
+
+  // Dashed connector lines from output bars to seasonal chart
+  // Heat: connects output bar center → heat layer avg in seasonal chart
+  const connData = [
+    {barY: HT_Y+HT_H/2, chartY: sy(HT/2),     col:'#B31B1B'},
+    {barY: EL_Y+EL_H/2, chartY: sy(HT+EL/2),  col:'#D97706'},
+    {barY: CL_Y+CL_H/2, chartY: sy(HT+EL+CL/2), col:'#1D4ED8'}
+  ];
+  connData.forEach(c => {
+    const x1=OBX+OBW+120, x2=SX; // from end of labels to chart edge
+    const mx=(x1+x2)/2;
+    s += `<path d="M${x1},${c.barY} C${mx},${c.barY} ${mx},${c.chartY} ${x2},${c.chartY}" fill="none" stroke="${c.col}" stroke-width="0.9" stroke-dasharray="3,3" opacity="0.45"/>`;
+  });
+
+  // Chart title
+  s += `<text x="${SX+SW/2}" y="${SY1-5}" text-anchor="middle" font-family="${F}" font-size="8.5" fill="#6B6460">Seasonal campus demand profile (avg MW)</text>`;
+
+  // Legend
+  const legY=SY0+22;
+  [['#B31B1B','Heat (MW_t)'],['#D97706','Elec (MW_e)'],['#1D4ED8','Cooling (MW_t)']].forEach((it,i)=>{
+    const lx = SX + i*95;
+    s += `<rect x="${lx}" y="${legY-1}" width="8" height="7" fill="${it[0]}" opacity="0.82"/>`;
+    s += `<text x="${lx+11}" y="${legY+6}" font-family="${F}" font-size="7.5" fill="#1C1917">${it[1]}</text>`;
+  });
+
+  el.innerHTML = s;
+}
+
+// ═══════════════════════════════════════════════════════════
+// LEADERBOARD (persistent shared storage)
+// ═══════════════════════════════════════════════════════════
+
+const BOARD_KEY = 'cornell_energy_leaderboard';
+
+async function saveScore() {
+  const nameEl = document.getElementById('player-name');
+  const name = (nameEl?.value || '').trim();
+  if (!name) { nameEl?.focus(); return; }
+
+  const roleNames = {vp:'VP Facilities', student:'Student', faculty:'Faculty/Staff', community:'Community'};
+  const finalCo2 = G.co2;
+  const pct = Math.round((1 - finalCo2/303000)*100);
+  const totalSpent = G.spent.reduce((a,b)=>a+b,0);
+
+  const entry = {
+    name,
+    role: roleNames[G.role] || G.role,
+    co2: finalCo2,
+    pct,
+    invested: totalSpent,
+    date: new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})
+  };
+
+  const saveBtn = document.querySelector('#save-section .btn-green');
+  if (saveBtn) { saveBtn.textContent = 'Saving…'; saveBtn.disabled = true; }
+
+  try {
+    // Load existing scores
+    let scores = [];
+    try {
+      const existing = await window.storage.get(BOARD_KEY, true);
+      if (existing) scores = JSON.parse(existing.value);
+    } catch(e) { scores = []; }
+
+    scores.push(entry);
+    // Sort by CO2 ascending (lowest = best), keep top 100
+    scores.sort((a,b)=>a.co2-b.co2);
+    if (scores.length > 100) scores = scores.slice(0, 100);
+
+    await window.storage.set(BOARD_KEY, JSON.stringify(scores), true);
+
+    const msgEl = document.getElementById('save-msg');
+    if (msgEl) { msgEl.textContent = `✓ Score saved! You achieved ${finalCo2.toLocaleString()} MT CO₂ — ${pct}% below the 1990 baseline.`; msgEl.style.display='block'; }
+    if (saveBtn) { saveBtn.textContent = '✓ Saved'; saveBtn.style.background='#6B6460'; }
+    if (nameEl) nameEl.disabled = true;
+  } catch(e) {
+    const msgEl = document.getElementById('save-msg');
+    if (msgEl) { msgEl.textContent = 'Could not save score — storage unavailable.'; msgEl.style.color='var(--red)'; msgEl.style.display='block'; }
+    if (saveBtn) { saveBtn.textContent = 'Save to leaderboard'; saveBtn.disabled = false; }
+  }
+}
+
+async function openLeaderboard() {
+  go('s-board');
+  document.getElementById('board-loading').style.display = 'block';
+  document.getElementById('board-table-wrap').style.display = 'none';
+  document.getElementById('board-empty').style.display = 'none';
+
+  try {
+    const result = await window.storage.get(BOARD_KEY, true);
+    let scores = [];
+    if (result) scores = JSON.parse(result.value);
+
+    document.getElementById('board-loading').style.display = 'none';
+
+    if (!scores.length) {
+      document.getElementById('board-empty').style.display = 'block';
+      return;
+    }
+
+    const tbody = document.getElementById('board-tbody');
+    tbody.innerHTML = '';
+    scores.forEach((s, i) => {
+      const isGreat = s.co2 <= 15000, isGood = s.co2 <= 40000;
+      const medal = i===0 ? '🥇 ' : i===1 ? '🥈 ' : i===2 ? '🥉 ' : '';
+      const co2Color = isGreat ? 'var(--green)' : isGood ? '#B45309' : 'var(--red)';
+      tbody.innerHTML += `<tr>
+        <td style="color:var(--muted);font-size:.8rem">${i+1}</td>
+        <td style="font-weight:600">${medal}${escHtml(s.name)}</td>
+        <td style="color:var(--muted);font-size:.82rem">${escHtml(s.role||'')}</td>
+        <td style="color:${co2Color};font-weight:600">${(s.co2||0).toLocaleString()}</td>
+        <td>${s.pct||0}%</td>
+        <td style="color:var(--blue)">$${s.invested||0}M</td>
+        <td style="color:var(--muted);font-size:.78rem">${escHtml(s.date||'')}</td>
+      </tr>`;
+    });
+    document.getElementById('board-table-wrap').style.display = 'block';
+  } catch(e) {
+    document.getElementById('board-loading').textContent = 'Could not load scores.';
+  }
+}
+
+function escHtml(str) {
+  return String(str).replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+// ═══════════════════════════════════════════════════════════
+// RESTART
+// ═══════════════════════════════════════════════════════════
+
+function restartGame() {
+  G.role = null;
+  G.round = 0;
+  G.co2 = 119000;
+  G.co2Checkpoints = [119000];
+  G.budgets = [...BASE_BUDGETS];
+  G.reinvested = [0, 0, 0];
+  G.spent = [0,0,0];
+  G.selected = {1:[],2:[],3:[]};
+  G.wildcardEffects = {};
+  document.querySelectorAll('.role-card').forEach(c=>c.classList.remove('sel'));
+  const btn = document.getElementById('role-btn');
+  btn.disabled = true; btn.style.opacity = '.4';
+  document.getElementById('tally').style.display='none';
+  // Reset save section
+  const nameEl = document.getElementById('player-name');
+  if (nameEl) { nameEl.value=''; nameEl.disabled=false; }
+  const saveBtn = document.querySelector('#save-section .btn-green');
+  if (saveBtn) { saveBtn.textContent='Save to leaderboard'; saveBtn.disabled=false; saveBtn.style.background=''; }
+  const msgEl = document.getElementById('save-msg');
+  if (msgEl) { msgEl.style.display='none'; msgEl.style.color='var(--green)'; }
+  go('s-role');
+}
+
+// ═══════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════
+go('s-intro');
+buildSankey();
+</script>
+</body>
+</html>
